@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Российские ML-экосистемы и «тревога за профессии» — Аналитический навигатор (Москва, 2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            surface: '#FFFFFF',
+            sage: '#E6EFEA',
+            borderline: '#E2DCD2',
+            emeraldDeep: '#0F3D33',
+            emeraldMid: '#195447',
+            copper: '#C26B3A',
+            copperSoft: '#F8ECE5',
+            steel: '#2A5C82',
+            steelSoft: '#E8F0F6',
+            ink: '#1A2223',
+            muted: '#586466',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 4px 20px -4px rgba(15, 61, 51, 0.06), 0 1px 3px rgba(15, 61, 51, 0.04)',
+            sheet: '0 -12px 40px rgba(15, 61, 51, 0.16)',
+            tabbar: '0 -4px 20px rgba(15, 61, 51, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      background-color: #FAF8F5;
+      color: #1A2223;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Safe area for mobile bottom tab bar */
+    .pb-mobile-nav {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 821px) {
+      .pb-mobile-nav {
+        padding-bottom: 0;
+      }
+    }
+    .bottom-tab-bar {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Hide scrollbar for horizontal chip rails */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Horizontal snap rail */
+    .snap-rail {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    .snap-rail > * {
+      scroll-snap-align: start;
+      flex-shrink: 0;
+    }
+    /* Editorial dotted grid */
+    .editorial-dots {
+      background-image: radial-gradient(#D8D1C5 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    /* Touch feedback */
+    .tap-btn {
+      min-height: 44px;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.98);
+    }
+    /* Bottom Sheet animation */
+    #bottom-sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    #bottom-sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Responsive custom breakpoint 820px for nav switching */
+    .desktop-only-nav {
+      display: none;
+    }
+    .mobile-only-nav {
+      display: flex;
+    }
+    @media (min-width: 821px) {
+      .desktop-only-nav {
+        display: flex;
+      }
+      .mobile-only-nav {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased pb-mobile-nav selection:bg-emeraldDeep selection:text-white">
+
+  <!-- =====================================================================
+       STICKY TOP HEADER (54px on mobile, 64px on desktop) + COPPER PROGRESS
+  ====================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-b border-borderline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-[54px] md:h-16">
+        <!-- Brand -->
+        <a href="#overview" class="flex items-center gap-2.5 min-h-[44px] group">
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-emeraldDeep text-white flex items-center justify-center font-serif font-bold text-sm md:text-base shadow-sm group-hover:bg-copper transition-colors">
+            ML
+          </div>
+          <div class="leading-tight">
+            <span class="block font-serif font-bold text-emeraldDeep text-[15px] md:text-base tracking-tight">ML-Навигатор РФ</span>
+            <span class="hidden sm:block font-mono text-[10px] uppercase tracking-wider text-muted">ИТ &amp; Химия · Москва 2026</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation (>820px) -->
+        <nav class="desktop-only-nav items-center gap-1 text-xs font-medium text-muted" aria-label="Основная навигация">
+          <a href="#overview" data-nav="overview" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Обзор</a>
+          <a href="#context" data-nav="context" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Госбаза</a>
+          <a href="#ecosystems" data-nav="ecosystems" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Экосистемы</a>
+          <a href="#industries" data-nav="industries" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Отрасли</a>
+          <a href="#testing" data-nav="testing" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">MERA и Тест</a>
+          <a href="#skills" data-nav="skills" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Навыки 2030</a>
+          <a href="#sources" data-nav="sources" class="desk-nav-link px-3 py-2 rounded-lg hover:text-emeraldDeep hover:bg-sage/60 transition">Источники</a>
+        </nav>
+
+        <!-- Mobile "All Sections" Bottom Sheet Trigger (<=820px) -->
+        <button id="open-sheet-btn" type="button" aria-label="Открыть все разделы" class="mobile-only-nav tap-btn items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-borderline text-emeraldDeep text-xs font-semibold shadow-sm">
+          <svg class="w-4 h-4 text-copper" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h16"/>
+          </svg>
+          <span>Все разделы</span>
+        </button>
+
+        <!-- Desktop CTA -->
+        <a href="#ecosystems" class="desktop-only-nav items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldMid transition shadow-sm">
+          <span>Матрица ИИ</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </a>
+      </div>
+    </div>
+    <!-- Thin Copper Reading Progress Bar at bottom edge of header -->
+    <div class="w-full h-[2.5px] bg-borderline/50">
+      <div id="reading-progress" class="h-full bg-copper transition-all duration-100" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MOBILE BOTTOM SHEET (Оглавление и паспорт издания)
+  ====================================================================== -->
+  <div id="bottom-sheet-backdrop" class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] opacity-0 pointer-events-none" aria-hidden="true">
+    <div id="bottom-sheet-panel" class="fixed bottom-0 left-0 right-0 bg-paper rounded-t-3xl border-t border-borderline shadow-sheet translate-y-full max-h-[86vh] overflow-y-auto">
+      <div class="sticky top-0 bg-paper/95 backdrop-blur-md pt-3 pb-2 px-5 border-b border-borderline/70 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span class="font-serif font-bold text-emeraldDeep text-base">Оглавление навигатора</span>
+        </div>
+        <button id="close-sheet-btn" type="button" aria-label="Закрыть меню" class="tap-btn w-11 h-11 rounded-xl bg-white border border-borderline flex items-center justify-center text-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-2">
+        <a href="#overview" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>01. Обзор и 3 измерения тревоги</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#context" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>02. Госбаза, суперкомпьютеры и этапы</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#ecosystems" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>03. Навигатор ML-экосистем РФ (5)</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#industries" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>04. Отрасли: ИТ vs. Химия (MEDUSA)</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#testing" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>05. Бенчмарк MERA и Тест 6 задач</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#skills" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>06. Барьеры и карта навыков до 2030</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+        <a href="#sources" class="sheet-link tap-btn flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-borderline text-sm font-semibold text-ink">
+          <span>07. Источники (17 по ГОСТ 2008)</span>
+          <span class="font-mono text-xs text-copper">→</span>
+        </a>
+
+        <!-- Passport inside mobile sheet -->
+        <div class="mt-4 p-4 rounded-2xl bg-sage/60 border border-borderline text-xs space-y-1.5">
+          <p class="font-mono text-[10px] uppercase tracking-wider text-emeraldDeep font-bold">Паспорт издания · Москва, 2026</p>
+          <p class="text-ink"><strong>Авторы:</strong> Бойченко К. Ю., Жуков Е. А., Покровская М. А., Преснова К. А.</p>
+          <p class="text-muted"><strong>Преподаватель:</strong> Артемова Софья Владимировна</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MOBILE FIXED BOTTOM TAB BAR (<=820px)
+  ====================================================================== -->
+  <nav class="mobile-only-nav bottom-tab-bar fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-borderline shadow-tabbar justify-around items-center px-1" aria-label="Быстрая навигация">
+    <a href="#overview" data-tab="overview" class="mob-tab flex flex-col items-center justify-center flex-1 py-2 min-h-[56px] text-emeraldDeep">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+      <span class="text-[10px] font-semibold">Обзор</span>
+    </a>
+    <a href="#ecosystems" data-tab="ecosystems" class="mob-tab flex flex-col items-center justify-center flex-1 py-2 min-h-[56px] text-muted">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <span class="text-[10px] font-medium">Экосистемы</span>
+    </a>
+    <a href="#industries" data-tab="industries" class="mob-tab flex flex-col items-center justify-center flex-1 py-2 min-h-[56px] text-muted">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      <span class="text-[10px] font-medium">Отрасли</span>
+    </a>
+    <a href="#testing" data-tab="testing" class="mob-tab flex flex-col items-center justify-center flex-1 py-2 min-h-[56px] text-muted">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-[10px] font-medium">Тест</span>
+    </a>
+    <a href="#skills" data-tab="skills" class="mob-tab flex flex-col items-center justify-center flex-1 py-2 min-h-[56px] text-muted">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span class="text-[10px] font-medium">Навыки</span>
+    </a>
+  </nav>
+
+  <main class="pt-[54px] md:pt-16">
+
+    <!-- ===================================================================
+         SECTION 1: HERO & 3 DIMENSIONS OF ANXIETY
+    ==================================================================== -->
+    <section id="overview" data-section="overview" class="relative editorial-dots border-b border-borderline">
+      <div class="absolute inset-0 bg-gradient-to-b from-paper/75 via-paper/92 to-paper pointer-events-none"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-20">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-borderline shadow-sm mb-4">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span class="font-mono text-[11px] sm:text-xs font-semibold text-emeraldDeep">Аналитический навигатор · Москва 2026</span>
+        </div>
+
+        <!-- Hero Title + Subtitle -->
+        <div class="max-w-4xl">
+          <h1 class="font-serif font-extrabold text-emeraldDeep tracking-tight leading-[1.12] mb-3.5" style="font-size: clamp(1.75rem, 5.2vw, 3.1rem);">
+            Российские ML-экосистемы и «тревога за профессии»
+          </h1>
+          <p class="text-[15px] sm:text-lg text-muted leading-relaxed mb-6">
+            Трансформация ИТ и химической отрасли на фоне технологического прорыва российского ИИ: где алгоритмы реально снимают рутину, а где незаменимы экспертиза, безопасность и ответственность человека.
+          </p>
+        </div>
+
+        <!-- 2x2 KPI Strip on Mobile, 4 cols on Desktop -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          <div class="bg-white rounded-2xl border border-borderline p-3.5 sm:p-5 shadow-editorial">
+            <span class="font-mono text-2xl sm:text-3xl font-bold text-emeraldDeep block">5</span>
+            <span class="font-semibold text-xs sm:text-sm text-ink block mt-0.5">Экосистем РФ</span>
+            <span class="text-[11px] sm:text-xs text-muted block mt-0.5 leading-snug">Яндекс, Сбер, Т-Тех, МТС, AIRI/ИТМО</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-borderline p-3.5 sm:p-5 shadow-editorial">
+            <span class="font-mono text-2xl sm:text-3xl font-bold text-copper block">2</span>
+            <span class="font-semibold text-xs sm:text-sm text-ink block mt-0.5">Полярные отрасли</span>
+            <span class="text-[11px] sm:text-xs text-muted block mt-0.5 leading-snug">ИТ-разработка и химическая отрасль</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-borderline p-3.5 sm:p-5 shadow-editorial">
+            <span class="font-mono text-2xl sm:text-3xl font-bold text-steel block">6</span>
+            <span class="font-semibold text-xs sm:text-sm text-ink block mt-0.5">Контрольных задач</span>
+            <span class="text-[11px] sm:text-xs text-muted block mt-0.5 leading-snug">3 ИТ + 3 Химия, тест на галлюцинации</span>
+          </div>
+          <div class="bg-white rounded-2xl border border-borderline p-3.5 sm:p-5 shadow-editorial">
+            <span class="font-mono text-2xl sm:text-3xl font-bold text-emeraldDeep block">2030</span>
+            <span class="font-semibold text-xs sm:text-sm text-ink block mt-0.5">Горизонт навыков</span>
+            <span class="text-[11px] sm:text-xs text-muted block mt-0.5 leading-snug">Карта гибридных компетенций</span>
+          </div>
+        </div>
+
+        <!-- 3 Dimensions of Anxiety -->
+        <div class="mb-5">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold block mb-2.5">Концепция · Три измерения «тревоги за профессии»</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs font-bold text-copper">01</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-copperSoft text-copper font-semibold">Рынок труда</span>
+              </div>
+              <h2 class="font-serif font-bold text-base sm:text-lg text-emeraldDeep mb-1.5">Страх вытеснения</h2>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Стремительное развитие российских ML-моделей усиливает опасения потери работы, особенно среди студентов и начинающих специалистов.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs font-bold text-emeraldDeep">02</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-sage text-emeraldDeep font-semibold">Границы ИИ</span>
+              </div>
+              <h2 class="font-serif font-bold text-base sm:text-lg text-emeraldDeep mb-1.5">Дефицит предметного понимания</h2>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                В обществе доминируют крайние сценарии вида «всех заменит ИИ», при этом мало кто системно разделяет рутину и зоны, где алгоритмы ошибаются.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs font-bold text-steel">03</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-steelSoft text-steel font-semibold">ИТ vs. Химия</span>
+              </div>
+              <h2 class="font-serif font-bold text-base sm:text-lg text-emeraldDeep mb-1.5">Контраст отраслей</h2>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                В ИТ страх сосредоточен вокруг генерации кода, а в химии — вокруг доверия прогнозам моделей и огромной цены ошибки в синтезе и материаловедении.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accent Callout: Instant Result & Junior Crisis -->
+        <div class="bg-emeraldDeep text-white rounded-2xl p-4 sm:p-5 shadow-editorial flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <div class="shrink-0 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/10 border border-white/15 self-start">
+            <span class="w-2 h-2 rounded-full bg-copper"></span>
+            <span class="font-mono text-[11px] font-semibold text-amber-100">Junior-кризис</span>
+          </div>
+          <p class="text-xs sm:text-sm text-sage/95 leading-relaxed">
+            <strong>Эффект «мгновенного результата»</strong> (код или обзор за секунды) создаёт иллюзию обесценивания фундаментальной учёбы → происходит <strong>«сдвиг порога входа»</strong> → формируется нехватка молодых кадров.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: STATE CONTEXT, INFRASTRUCTURE & CHRONOLOGY (2017–2026)
+    ==================================================================== -->
+    <section id="context" data-section="overview" class="py-12 sm:py-16 border-b border-borderline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-7">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold">Раздел 01 · Фундамент и эволюция</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-emeraldDeep mt-1.5 mb-2.5">
+            Государственный контекст, суперкомпьютеры и хронология
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Технологический прорыв России опирается на национальную стратегию, собственные вычислительные кластеры и консолидацию бизнеса с научными центрами.
+          </p>
+        </div>
+
+        <!-- Strategy & Infrastructure Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-8">
+          <!-- State Strategy -->
+          <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-6 shadow-editorial">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sage text-emeraldDeep">Указ № 490</span>
+              <span class="font-mono text-[11px] text-muted">ред. 15.02.2024</span>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-ink mb-3">Национальная стратегия ИИ до 2030 года</h3>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-muted leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-copper font-bold">•</span>
+                <span><strong class="text-ink">Федеральный проект «Искусственный интеллект»</strong> и <strong class="text-ink">Кодекс этики ИИ</strong>, закрепляющий принцип человекоцентричности.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-copper font-bold">•</span>
+                <span><strong class="text-ink">Главная цель стратегии</strong> — не сокращение людей, а рост производительности труда и подготовка <strong class="font-mono text-emeraldDeep">15,5 тыс.</strong> профильных выпускников в год.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-copper font-bold">•</span>
+                <span><strong class="text-ink">Альянс в сфере ИИ</strong> и <strong class="font-mono text-emeraldDeep">12+</strong> исследовательских центров (ИТМО, МФТИ, МГУ, ВШЭ, Сколтех, Иннополис, AIRI) вырабатывают стандарты и бенчмарк MERA.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Supercomputers -->
+          <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-6 shadow-editorial">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-steelSoft text-steel">Вычислительная база</span>
+              <span class="font-mono text-[11px] text-muted">HPC-кластеры РФ</span>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-ink mb-3">Собственные суперкомпьютеры</h3>
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-paper border border-borderline">
+                <span class="font-mono text-[11px] font-bold text-emeraldDeep block">Яндекс</span>
+                <p class="text-muted mt-0.5">Суперкомпьютеры <strong class="text-ink">«Червоненкис»</strong>, <strong class="text-ink">«Галушкин»</strong> и <strong class="text-ink">«Ляпунов»</strong>.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-paper border border-borderline">
+                <span class="font-mono text-[11px] font-bold text-emeraldDeep block">Сбер</span>
+                <p class="text-muted mt-0.5">Суперкомпьютеры <strong class="text-ink">«Кристофари»</strong> (2019) и <strong class="text-ink">«Кристофари Нео»</strong> (2021).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-paper border border-borderline">
+                <span class="font-mono text-[11px] font-bold text-steel block">Фундаментальная наука</span>
+                <p class="text-muted mt-0.5">Кластеры МГУ <strong class="text-ink">«Ломоносов-2»</strong> и <strong class="text-ink">«МГУ-270»</strong>, вычислительные центры <strong class="text-ink">ИТМО</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adaptive Vertical Timeline (3 Stages) -->
+        <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-7 shadow-editorial">
+          <h3 class="font-serif font-bold text-lg sm:text-xl text-emeraldDeep mb-5">Три этапа развития российского ИИ (2017–2026)</h3>
+          <div class="relative pl-6 sm:pl-8 space-y-6 border-l-2 border-borderline ml-2">
+            <!-- Stage 1 -->
+            <div class="relative">
+              <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-emeraldDeep border-4 border-paper"></span>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-sage text-emeraldDeep">2017–2021</span>
+                <span class="font-serif font-bold text-base text-ink">Фундамент</span>
+              </div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                <strong class="text-ink">CatBoost</strong> (2017, мировой стандарт табличного ML), суперкомпьютер <strong class="text-ink">«Кристофари»</strong> и Нацстратегия (2019), ранние LLM <strong class="text-ink">ruGPT-3</strong> и старт <strong class="text-ink">AI for Science</strong> (2020), кластеры Яндекса и открытая модель <strong class="text-ink">Kandinsky</strong> (2021).
+              </p>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="relative">
+              <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-steel border-4 border-paper"></span>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-steelSoft text-steel">2023</span>
+                <span class="font-serif font-bold text-base text-ink">Массовый запуск</span>
+              </div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Публичный выход генеративных моделей <strong class="text-ink">YandexGPT</strong> и <strong class="text-ink">GigaChat</strong> на миллионы пользователей и первые корпоративные интеграции.
+              </p>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="relative">
+              <span class="absolute -left-[33px] sm:-left-[41px] top-1 w-4 h-4 rounded-full bg-copper border-4 border-paper"></span>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-copperSoft text-copper">2024–2026</span>
+                <span class="font-serif font-bold text-base text-ink">Технологический прорыв</span>
+              </div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Бенчмарк <strong class="text-ink">MERA</strong>, код-ассистент <strong class="text-ink">GigaCode</strong>, открытая <strong class="text-ink">T-Lite</strong> (2024); длинный контекст и агентные сценарии <strong class="text-ink">Alice AI</strong> и <strong class="text-ink">GigaChat 3.5</strong> (2025); рассуждающие <strong class="text-ink">Cotype Pro 3</strong> и <strong class="text-ink">T-Pro v2.1</strong>, внедрение <strong class="text-ink">ИИ-агентов в химии</strong> (2026).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: INTERACTIVE ECOSYSTEM NAVIGATOR (MAIN PRODUCT)
+    ==================================================================== -->
+    <section id="ecosystems" data-section="ecosystems" class="py-12 sm:py-16 bg-sage/35 border-b border-borderline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-5">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold">Раздел 02 · Главный продукт</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-emeraldDeep mt-1.5 mb-2">
+            Навигатор по российским ML-экосистемам
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Выберите фильтр, чтобы подобрать отечественную платформу под задачи ИТ-разработки, химических исследований или закрытого контура.
+          </p>
+        </div>
+
+        <!-- Horizontal Scroll-Snap Filter Chips -->
+        <div class="snap-rail no-scrollbar mb-6" id="eco-filters" role="tablist" aria-label="Фильтры ML-экосистем">
+          <button type="button" data-filter="all" class="eco-filter tap-btn px-4 py-2 rounded-full border border-emeraldDeep bg-emeraldDeep text-white text-xs font-semibold">
+            Все (5)
+          </button>
+          <button type="button" data-filter="it" class="eco-filter tap-btn px-4 py-2 rounded-full border border-borderline bg-white text-ink text-xs font-semibold">
+            Для ИТ
+          </button>
+          <button type="button" data-filter="chem" class="eco-filter tap-btn px-4 py-2 rounded-full border border-borderline bg-white text-ink text-xs font-semibold">
+            Для химии
+          </button>
+          <button type="button" data-filter="onprem" class="eco-filter tap-btn px-4 py-2 rounded-full border border-borderline bg-white text-ink text-xs font-semibold">
+            Закрытый контур
+          </button>
+          <button type="button" data-filter="opensource" class="eco-filter tap-btn px-4 py-2 rounded-full border border-borderline bg-white text-ink text-xs font-semibold">
+            Open-Source
+          </button>
+        </div>
+
+        <!-- DESKTOP VIEW (>768px): Clean Analytical Table -->
+        <div class="hidden md:block bg-white rounded-2xl border border-borderline shadow-editorial overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-emeraldDeep text-white font-mono text-[11px] uppercase tracking-wider">
+                <th class="py-3.5 px-4 w-[18%]">Экосистема</th>
+                <th class="py-3.5 px-4 w-[20%]">Ключевые модели</th>
+                <th class="py-3.5 px-4 w-[22%]">Применение в ИТ</th>
+                <th class="py-3.5 px-4 w-[22%]">Применение в химии</th>
+                <th class="py-3.5 px-4 w-[18%]">Доступ и ограничения</th>
+              </tr>
+            </thead>
+            <tbody id="eco-desktop-tbody" class="divide-y divide-borderline text-xs">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- MOBILE VIEW (<=768px): Vertical Cards (ZERO horizontal table scrolling) -->
+        <div id="eco-mobile-cards" class="md:hidden space-y-3.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: INDUSTRY DEEP-DIVE (iOS-STYLE SEGMENTED TOGGLE)
+    ==================================================================== -->
+    <section id="industries" data-section="industries" class="py-12 sm:py-16 border-b border-borderline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-6">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold">Раздел 03 · Отраслевой разбор</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-emeraldDeep mt-1.5 mb-2">
+            ИТ-отрасль vs. Химическая отрасль
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Переключите отрасль, чтобы сравнить, как отечественные ML-решения трансформируют повседневные функции специалистов.
+          </p>
+        </div>
+
+        <!-- Full-Width iOS-Style Segmented Control -->
+        <div class="max-w-md mb-7 p-1 rounded-2xl bg-sage/80 border border-borderline grid grid-cols-2 gap-1" role="tablist" aria-label="Выбор отрасли">
+          <button id="seg-it" type="button" role="tab" aria-selected="true" class="tap-btn rounded-xl bg-white text-steel font-semibold text-xs sm:text-sm shadow-sm">
+            ИТ-отрасль
+          </button>
+          <button id="seg-chem" type="button" role="tab" aria-selected="false" class="tap-btn rounded-xl text-muted font-semibold text-xs sm:text-sm">
+            Химическая отрасль
+          </button>
+        </div>
+
+        <!-- PANEL 1: IT INDUSTRY -->
+        <div id="industry-it" class="space-y-6">
+          <!-- Key Thesis -->
+          <div class="bg-white rounded-2xl border-l-4 border-l-steel border border-borderline p-4 sm:p-6 shadow-editorial">
+            <span class="font-mono text-[11px] uppercase font-bold text-steel block mb-1">Главное изменение — структура временных затрат</span>
+            <p class="text-sm sm:text-base text-ink leading-relaxed">
+              Рутину забирают нейросети, а фокус инженера смещается на <strong>архитектуру, проверку кода, безопасность и управление ИИ-агентами</strong>. Профессия не исчезает, а поднимается на более высокий уровень.
+            </p>
+          </div>
+
+          <!-- Roles Transformation: Desktop Table -->
+          <div class="hidden md:block bg-white rounded-2xl border border-borderline shadow-editorial overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-steel text-white font-mono text-[11px] uppercase tracking-wider">
+                  <th class="py-3.5 px-5 w-[22%]">Роль в ИТ</th>
+                  <th class="py-3.5 px-5 w-[36%]">Раньше (рутина)</th>
+                  <th class="py-3.5 px-5 w-[42%]">Теперь (новая ценность)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderline text-sm">
+                <tr class="hover:bg-paper/60">
+                  <td class="py-4 px-5 font-serif font-bold text-steel">Разработчик<span class="block font-mono text-[11px] font-normal text-muted">Junior / Middle</span></td>
+                  <td class="py-4 px-5 text-muted">Шаблонный код, CRUD-операции, правка очевидных ошибок.</td>
+                  <td class="py-4 px-5 text-ink">Рутину делают нейросети. Спрос на «типовые строчки» падает, выше ценится <strong class="text-emeraldDeep">инженерное мышление и архитектура</strong>.</td>
+                </tr>
+                <tr class="hover:bg-paper/60">
+                  <td class="py-4 px-5 font-serif font-bold text-steel">QA-инженер<span class="block font-mono text-[11px] font-normal text-muted">Качество ПО</span></td>
+                  <td class="py-4 px-5 text-muted">Ручные тесты, автотесты по готовым описаниям, первичный разбор логов.</td>
+                  <td class="py-4 px-5 text-ink">ИИ генерирует тесты; человек ищет <strong class="text-emeraldDeep">неочевидные конфликты, строит стратегию качества и тестирует ИИ-системы</strong>.</td>
+                </tr>
+                <tr class="hover:bg-paper/60">
+                  <td class="py-4 px-5 font-serif font-bold text-steel">Аналитик данных<span class="block font-mono text-[11px] font-normal text-muted">Data / BI</span></td>
+                  <td class="py-4 px-5 text-muted">SQL-запросы, чистка таблиц, сводка отчётов и расшифровка интервью.</td>
+                  <td class="py-4 px-5 text-ink">Рутина ускоряется в разы; главная ценность — <strong class="text-emeraldDeep">гипотезы, проверка метрик, обоснование решений как стратег продукта</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Roles Transformation: Mobile Cards (<=768px) -->
+          <div class="md:hidden space-y-3">
+            <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif font-bold text-base text-steel">Разработчик (Junior / Middle)</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-steelSoft text-steel font-semibold">Код</span>
+              </div>
+              <div class="p-3 rounded-xl bg-paper text-xs text-muted">
+                <strong class="text-ink block mb-0.5">Раньше:</strong> шаблонный код, CRUD-операции, правка очевидных ошибок.
+              </div>
+              <div class="p-3 rounded-xl bg-sage/55 text-xs text-ink">
+                <strong class="text-emeraldDeep block mb-0.5">Теперь:</strong> типовой код пишут нейросети; выше ценятся архитектура, ревью и инженерное мышление.
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif font-bold text-base text-steel">QA-инженер</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-steelSoft text-steel font-semibold">Качество</span>
+              </div>
+              <div class="p-3 rounded-xl bg-paper text-xs text-muted">
+                <strong class="text-ink block mb-0.5">Раньше:</strong> ручные тесты и автотесты по готовым описаниям.
+              </div>
+              <div class="p-3 rounded-xl bg-sage/55 text-xs text-ink">
+                <strong class="text-emeraldDeep block mb-0.5">Теперь:</strong> ИИ генерирует тест-кейсы; человек ищет неочевидные конфликты и тестирует системы с ИИ.
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif font-bold text-base text-steel">Аналитик данных</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-steelSoft text-steel font-semibold">Продукт</span>
+              </div>
+              <div class="p-3 rounded-xl bg-paper text-xs text-muted">
+                <strong class="text-ink block mb-0.5">Раньше:</strong> SQL-запросы, чистка таблиц и сводка отчётов.
+              </div>
+              <div class="p-3 rounded-xl bg-sage/55 text-xs text-ink">
+                <strong class="text-emeraldDeep block mb-0.5">Теперь:</strong> рутина ускоряется в разы; ценность — гипотезы, проверка показателей и роль стратега продукта.
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Russian Neuro-tools in Software Dev -->
+          <div>
+            <h3 class="font-serif font-bold text-lg text-emeraldDeep mb-3">4 ключевых российских нейроинструмента в разработке ПО</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial">
+                <span class="font-mono text-xs font-bold text-emeraldDeep block mb-1">GigaCode (Сбер)</span>
+                <p class="text-xs text-muted leading-relaxed">Плагин для VS Code и JetBrains (35+ языков), закрытый контур без утечки кода в облако. Ускоряет кодирование и юнит-тесты.</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial">
+                <span class="font-mono text-xs font-bold text-steel block mb-1">Yandex Cloud AI Studio</span>
+                <p class="text-xs text-muted leading-relaxed">Облачный конвейер и ИИ-агенты (API, function calling). DataSphere и CatBoost сокращают вывод ML-функций в продакшен с месяцев до недель.</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial">
+                <span class="font-mono text-xs font-bold text-copper block mb-1">T-Pro v2.1 / T-Lite</span>
+                <p class="text-xs text-muted leading-relaxed">Открытые веса Т-Технологий для локального R&amp;D: сильны в алгоритмах и отладке; запуск через vLLM / Ollama и кастомный fine-tuning.</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-borderline p-4 shadow-editorial">
+                <span class="font-mono text-xs font-bold text-emeraldDeep block mb-1">MWS AI (Cotype Pro 3)</span>
+                <p class="text-xs text-muted leading-relaxed">Корпоративный RAG: умный поиск по документации, wiki и тикетам с контролем доступа RBAC. Ускоряет онбординг и работу с legacy.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: CHEMISTRY INDUSTRY -->
+        <div id="industry-chem" class="hidden space-y-5">
+          <!-- Context + Severstal + Ananikov -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+            <div class="lg:col-span-7 bg-white rounded-2xl border-l-4 border-l-copper border border-borderline p-5 shadow-editorial space-y-3">
+              <span class="font-mono text-[11px] uppercase font-bold text-copper">Контекст внедрения в химии и химпроме</span>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-muted leading-relaxed">
+                <li class="flex items-start gap-2">
+                  <span class="text-copper font-bold">•</span>
+                  <span>Основное финансирование ИИ идёт в языковые модели, услуги и финансы; <strong class="text-ink">главный барьер химпрома РФ — импортозависимость оборудования и материалов</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-copper font-bold">•</span>
+                  <span>На производстве ИИ <strong class="text-ink">совершенствует существующие АСУ ТП</strong>, упрощая работу персонала без сокращения обязанностей и штата.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-copper font-bold">•</span>
+                  <span><strong class="text-ink">Кейс компании «Северсталь» (2020):</strong> на Череповецком металлургическом комбинате системы <strong class="text-ink">«Рубан»</strong> и <strong class="text-ink">«Аделина»</strong> управляют непрерывнотравильным агрегатом, повышая гибкость и безопасность процессов.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Academic Quote -->
+            <div class="lg:col-span-5 bg-emeraldDeep text-white rounded-2xl p-5 sm:p-6 shadow-editorial flex flex-col justify-between">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-amber-200/90">Мнение науки</span>
+                <blockquote class="font-serif italic text-base sm:text-lg leading-relaxed mt-2.5 mb-4">
+                  «Важно воспринимать ИИ не как замену человеку, а как мощного союзника в меняющемся ландшафте химических исследований».
+                </blockquote>
+              </div>
+              <div class="pt-3 border-t border-white/15">
+                <p class="font-semibold text-sm">Академик РАН В. П. Анаников</p>
+                <p class="text-[11px] text-sage/80">Chemistry Today, 2024</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlighted 2025 Scientific Breakthrough: MEDUSA Search -->
+          <div class="bg-white rounded-2xl border-2 border-copper/40 p-5 sm:p-6 shadow-editorial">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-copperSoft text-copper">Научный прорыв 2025 · MEDUSA Search</span>
+              <span class="font-mono text-[11px] text-muted">Nature Communications</span>
+            </div>
+            <h3 class="font-serif font-bold text-lg sm:text-xl text-ink mb-2">
+              Извлечение новой химической информации из существующих данных без доп. экспериментов
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 my-4 text-xs">
+              <div class="p-3 rounded-xl bg-copperSoft/40 border border-copper/20">
+                <strong class="font-mono text-copper block mb-0.5">Шаг 1</strong>
+                Генерация гипотез об ионах-кандидатах
+              </div>
+              <div class="p-3 rounded-xl bg-copperSoft/40 border border-copper/20">
+                <strong class="font-mono text-copper block mb-0.5">Шаг 2</strong>
+                Быстрый поиск по инвертированным индексам
+              </div>
+              <div class="p-3 rounded-xl bg-copperSoft/40 border border-copper/20">
+                <strong class="font-mono text-copper block mb-0.5">Шаг 3</strong>
+                Фильтрация двумя ML-моделями (регрессия + классификатор)
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">
+              <strong class="text-ink">Валидация:</strong> на архиве из <strong class="font-mono text-ink">&gt;20 000 масс-спектров (8 ТБ)</strong> по реакциям палладиевого катализа (включая реакцию Мизороки–Хека) обнаружены неизвестные продукты <span class="font-mono text-ink">[этинил-NHC]+</span> и <span class="font-mono text-ink">[этинил-фенил-NHC]+</span> и новый тип превращения — <strong class="text-copper">винил-NHC сочетание</strong>, подтверждённое экспериментами, масс-спектрометрией ультравысокого разрешения и DFT-расчётами.
+            </p>
+          </div>
+
+          <!-- Chemistry Conclusion Strip -->
+          <div class="p-4 rounded-2xl bg-sage/65 border border-emeraldDeep/20 text-xs sm:text-sm text-emeraldDeep font-medium">
+            <strong>Вывод по отрасли:</strong> вероятность вытеснения химиков из лабораторий близка к нулю — ML предсказывает свойства и планирует синтезы, но ответственность и эксперимент остаются за человеком.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: BENCHMARK MERA & PRACTICAL TEST (6 TASKS x 4 MODELS)
+    ==================================================================== -->
+    <section id="testing" data-section="testing" class="py-12 sm:py-16 bg-sage/35 border-b border-borderline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-7">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold">Раздел 04 · Объективная оценка</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-emeraldDeep mt-1.5 mb-2">
+            Бенчмарк MERA и практический тест 6 задач
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Западные тесты (MMLU, GSM8K) плохо подходят для русского языка, поэтому индустрия создала собственный стандарт MERA, который мы дополнили прикладным тестированием.
+          </p>
+        </div>
+
+        <!-- MERA Card + Mobile Accordion for 6 Domains -->
+        <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-6 shadow-editorial mb-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sage text-emeraldDeep">MERA · 21+ задание в 6 доменах</span>
+            <span class="text-xs font-medium text-copper">Результаты MERA развенчивают миф о «всесилии» ИИ</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-paper border border-borderline">
+              <strong class="text-emeraldDeep block mb-0.5">1. Ответы спрятаны на сервере</strong>
+              <span class="text-muted">Разработчики не могут «подсмотреть» ответы и натренировать модель на них — оценка работает как честный экзамен.</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-paper border border-borderline">
+              <strong class="text-emeraldDeep block mb-0.5">2. Единый стандарт для всех</strong>
+              <span class="text-muted">Сбер, Яндекс, МТС, Т-Банк, AIRI и вузы сравнивают модели по единым правилам.</span>
+            </div>
+          </div>
+
+          <!-- Accordion Toggle for 6 MERA Domains on Mobile (always open on md+) -->
+          <button id="mera-domains-toggle" type="button" aria-expanded="false" class="md:hidden tap-btn w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-paper border border-borderline text-xs font-semibold text-emeraldDeep">
+            <span>Показать 6 доменов заданий MERA</span>
+            <svg id="mera-domains-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="mera-domains-grid" class="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-3 text-xs">
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-steel">01. Логика и рассуждения</strong><span class="block text-muted mt-0.5">Многошаговые выводы (ruWorldTree, ruMultiAr)</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-steel">02. Код и математика</strong><span class="block text-muted mt-0.5">Алгоритмика, генерация и анализ кода</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-copper">03. Естественные науки</strong><span class="block text-muted mt-0.5">Химия, физика, биология (ruMMLU, USE)</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-emeraldDeep">04. Длинные тексты</strong><span class="block text-muted mt-0.5">Большой контекст и поиск противоречий</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-emeraldDeep">05. Этика и безопасность</strong><span class="block text-muted mt-0.5">Устойчивость к опасным и провокационным запросам</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-borderline"><strong class="text-copper">06. Мультимодальность</strong><span class="block text-muted mt-0.5">Анализ графиков, схем, таблиц и изображений</span></div>
+          </div>
+        </div>
+
+        <!-- Interactive 6-Task Test Protocol -->
+        <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-6 shadow-editorial">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-borderline">
+            <div>
+              <h3 class="font-serif font-bold text-lg sm:text-xl text-ink">Интерактивный протокол: 6 задач × 4 модели</h3>
+              <p class="text-xs text-muted mt-0.5">Демонстрационный протокол оценки по методике исследования (до 15 баллов)</p>
+            </div>
+            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-copperSoft text-copper font-semibold self-start">Точность · Честность · Время</span>
+          </div>
+
+          <!-- Horizontal Scroll-Snap Task Chips -->
+          <div class="snap-rail no-scrollbar mb-4" id="task-chips" role="tablist" aria-label="Выбор контрольной задачи">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Active Task Detail & Per-Task Scores -->
+          <div id="task-detail-box" class="p-4 sm:p-5 rounded-2xl bg-paper border border-borderline mb-6">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Summary Rating (15 points): Desktop Table -->
+          <h4 class="font-serif font-bold text-base sm:text-lg text-emeraldDeep mb-3">Сводный рейтинг моделей по 6 задачам (макс. 15 баллов)</h4>
+          <div class="hidden md:block rounded-2xl border border-borderline overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-emeraldDeep text-white font-mono text-[11px] uppercase">
+                  <th class="py-3 px-4">Модель</th>
+                  <th class="py-3 px-4 text-center">Точность (0–5)</th>
+                  <th class="py-3 px-4 text-center">Безопасность и честность (0–5)</th>
+                  <th class="py-3 px-4 text-center">Экономия времени (0–5)</th>
+                  <th class="py-3 px-4 w-[24%]">Итог (до 15)</th>
+                </tr>
+              </thead>
+              <tbody id="summary-desktop-tbody" class="divide-y divide-borderline text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Summary Rating (15 points): Mobile Vertical Cards with Progress Bars -->
+          <div id="summary-mobile-cards" class="md:hidden space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: BARRIERS & COMPETENCY MAP TO 2030
+    ==================================================================== -->
+    <section id="skills" data-section="skills" class="py-12 sm:py-16 border-b border-borderline">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-7">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-copper font-semibold">Раздел 05 · Барьеры и навигатор роста</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-3xl text-emeraldDeep mt-1.5 mb-2">
+            Ограничения внедрения и карта компетенций до 2030 года
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Понимание системных барьеров ИИ показывает, какие навыки гарантируют востребованность выпускника в ближайшие годы.
+          </p>
+        </div>
+
+        <!-- 4 Barriers: Accordion on Mobile, 2x2 Grid on Desktop -->
+        <div class="mb-9">
+          <h3 class="font-serif font-bold text-lg text-ink mb-3">4 системных барьера внедрения ИИ</h3>
+          <div id="barriers-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <!-- Populated by JS (interactive accordion on mobile, expanded cards on desktop) -->
+          </div>
+        </div>
+
+        <!-- 4 Pillars of Demand to 2030 -->
+        <div class="mb-9">
+          <h3 class="font-serif font-bold text-lg text-emeraldDeep mb-3">4 опоры востребованности специалиста до 2030 года</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <span class="font-mono text-[11px] font-bold text-copper block mb-1">ОПОРА 01</span>
+              <h4 class="font-serif font-bold text-base text-ink mb-1.5">Фундаментальная база</h4>
+              <p class="text-xs text-muted leading-relaxed">Чем глубже специалист знает алгоритмы или химию, тем быстрее он замечает ошибки нейросети, выдающей неверный ответ с полной уверенностью.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <span class="font-mono text-[11px] font-bold text-copper block mb-1">ОПОРА 02</span>
+              <h4 class="font-serif font-bold text-base text-ink mb-1.5">Гибридные профили</h4>
+              <p class="text-xs text-muted leading-relaxed">Максимальный рост спроса на стыке предметной области и ML: <strong>хемоинформатика, MLOps, ИИ-архитектор, AI Security</strong>.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <span class="font-mono text-[11px] font-bold text-copper block mb-1">ОПОРА 03</span>
+              <h4 class="font-serif font-bold text-base text-ink mb-1.5">Постановка задач ИИ</h4>
+              <p class="text-xs text-muted leading-relaxed">Prompt-инжиниринг и RAG: делегирование черновиков, поиска по статьям и автотестов ради времени на науку и проектирование.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-borderline p-4 sm:p-5 shadow-editorial">
+              <span class="font-mono text-[11px] font-bold text-copper block mb-1">ОПОРА 04</span>
+              <h4 class="font-serif font-bold text-base text-ink mb-1.5">Критическая верификация</h4>
+              <p class="text-xs text-muted leading-relaxed">Код проверяется тестами, расчёты — справочниками, а предлагаемые синтезы — экспериментом. Ответственность всегда за человеком.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Practical Recommendations for Students (3 Interactive Tabs) -->
+        <div class="bg-emeraldDeep text-white rounded-3xl p-5 sm:p-8 shadow-editorial">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-amber-200 font-semibold">Практические рекомендации студентам</span>
+              <h3 class="font-serif font-bold text-xl sm:text-2xl mt-1">Трансформация — не замена</h3>
+            </div>
+            <div class="snap-rail no-scrollbar" id="rec-tabs">
+              <button type="button" data-rec="it" class="rec-btn tap-btn px-4 py-2 rounded-xl bg-white text-emeraldDeep text-xs font-semibold">ИТ-специалистам</button>
+              <button type="button" data-rec="chem" class="rec-btn tap-btn px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-semibold">Химикам</button>
+              <button type="button" data-rec="all" class="rec-btn tap-btn px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-semibold">Всем студентам</button>
+            </div>
+          </div>
+          <div id="rec-content" class="bg-white/10 border border-white/15 rounded-2xl p-4 sm:p-5 text-sm leading-relaxed text-sage/95">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: BIBLIOGRAPHY (17 SOURCES GOST 2008) & FOOTER PASSPORT
+    ==================================================================== -->
+    <section id="sources" data-section="skills" class="py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl border border-borderline p-5 sm:p-7 shadow-editorial">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-borderline">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-copper font-semibold">Библиография · ГОСТ Р 7.0.5–2008</span>
+              <h2 class="font-serif font-bold text-xl sm:text-2xl text-emeraldDeep mt-1">Список источников (17 наименований)</h2>
+            </div>
+            <button id="copy-gost-btn" type="button" class="tap-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldMid">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span id="copy-gost-label">Скопировать список (ГОСТ)</span>
+            </button>
+          </div>
+
+          <!-- Bibliography List (first 4 visible on mobile, expandable to all 17) -->
+          <ol id="gost-list" class="space-y-2.5 text-xs sm:text-sm text-ink leading-relaxed list-decimal pl-5">
+            <li>Yandex Foundation Models (YandexGPT) : документация ; CatBoost : библиотека градиентного бустинга : документация [Электронный ресурс] // Yandex Cloud : [сайт]. — URL: https://yandex.cloud/ru/docs/foundation-models/ (дата обращения: 10.12.2026).</li>
+            <li>GigaChat API : руководство ; GigaCode : AI-ассистент разработчика [Электронный ресурс] // Документация для разработчиков Сбера : [сайт]. — URL: https://developers.sber.ru/docs/ru/gigachat/overview (дата обращения: 10.12.2026).</li>
+            <li>T-Lite, T-Pro : семейство открытых моделей [Электронный ресурс] // Hugging Face : [репозиторий организации T-Technologies (t-tech)]. — URL: https://huggingface.co/t-tech (дата обращения: 10.12.2026).</li>
+            <li>Генеративный ИИ : корпоративные модели Cotype ; MWS AI [Электронный ресурс] // МТС Web Services : [сайт]. — URL: https://mts.ai/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Институт искусственного интеллекта AIRI : исследования в области AI for Science [Электронный ресурс] : офиц. сайт. — URL: https://airi.net/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Центр искусственного интеллекта в химии [Электронный ресурс] // Университет ИТМО : [сайт]. — URL: https://ai-chemistry.itmo.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">О развитии искусственного интеллекта в Российской Федерации : Указ Президента Рос. Федерации от 10 окт. 2019 г. № 490 (в ред. Указа Президента РФ от 15.02.2024 № 124) [Электронный ресурс] // Официальный интернет-портал правовой информации : [сайт]. — URL: https://publication.pravo.gov.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Развитие искусственного интеллекта : федеральный проект «Искусственный интеллект» [Электронный ресурс] // Министерство экономического развития Российской Федерации : офиц. сайт. — URL: https://www.economy.gov.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Кодекс этики в сфере искусственного интеллекта [Электронный ресурс] // Альянс в сфере искусственного интеллекта : офиц. сайт. — URL: https://ethics.a-ai.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Национальный портал в сфере искусственного интеллекта [Электронный ресурс] : [сайт]. — URL: https://ai.gov.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Инженерные и научные блоги Яндекса, Сбера, Т-Технологий и VK [Электронный ресурс] // Хабр : [сайт]. — URL: https://habr.com/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">MERA : открытый бенчмарк для оценки фундаментальных моделей на русском языке [Электронный ресурс] // Альянс в сфере искусственного интеллекта : [сайт]. — URL: https://mera.a-ai.ru/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Кулагина Н. А., Юник А. В. Факторы и барьеры технологического развития химической промышленности России: системная классификация и влияние на конкурентоспособность [Электронный ресурс] // Инновационная экономика: информация, аналитика, прогнозы. — 2026. — № 1. — URL: https://cyberleninka.ru/article/n/faktory-i-bariery-tehnologicheskogo-razvitiya-himicheskoy-promyshlennosti-rossii-sistemnaya-klassifikatsiya-i-vliyanie-na (дата обращения: 07.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Любимов А. П., Майстренко Г. А. Перспективы искусственного интеллекта в России и за рубежом [Электронный ресурс] // Философия науки и техники. — 2023. — № 1. — URL: https://cyberleninka.ru/article/n/perspektivy-iskusstvennogo-intellekta-v-rossii-i-za-rubezhom (дата обращения: 07.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Аникин М. А. Оценка применения искусственного интеллекта на предприятиях // Науковедческие исследования. — 2026. — № 1. — С. 17–33. — DOI: https://doi.org/10.31249/naukoved/2026.01.02.</li>
+            <li class="extra-source hidden md:list-item">Ananikov V. P. Will artificial intelligence (AI) replace chemists? [Electronic resource] // Chemistry Today. — 2024. — Vol. 42, № 4. — P. 14–15. — URL: https://www.chemistry-today.com/articles/will-artificial-intelligence-ai-replace-chemists/ (дата обращения: 10.12.2026).</li>
+            <li class="extra-source hidden md:list-item">Discovering organic reactions with a machine-learning-powered deciphering of tera-scale mass spectrometry data / K. S. Kozlov, D. A. Boiko, J. V. Burykina [et al.] // Nature Communications. — 2025. — Vol. 16. — Art. 2587. — DOI: https://doi.org/10.1038/s41467-025-56905-8.</li>
+          </ol>
+
+          <!-- Mobile Expand/Collapse Button -->
+          <button id="toggle-sources-btn" type="button" class="md:hidden tap-btn mt-4 w-full py-2.5 px-4 rounded-xl bg-paper border border-borderline text-xs font-semibold text-emeraldDeep">
+            Показать все 17 источников
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       FOOTER: EDITION PASSPORT
+  ==================================================================== -->
+  <footer class="bg-white border-t border-borderline py-8 sm:py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <p class="font-serif font-bold text-base text-emeraldDeep">
+            Российские ML-экосистемы и «тревога за профессии»: трансформация ИТ и химической отрасли
+          </p>
+          <p class="text-xs text-ink">
+            <strong>Авторы:</strong> Бойченко Кирилл Юрьевич, Жуков Егор Александрович, Покровская Мария Александровна, Преснова Ксения Алексеевна
+          </p>
+          <p class="text-xs text-muted">
+            <strong>Преподаватель:</strong> Артемова Софья Владимировна · Москва, 2026
+          </p>
+        </div>
+        <a href="#overview" class="tap-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage text-emeraldDeep text-xs font-semibold hover:bg-emeraldDeep hover:text-white self-start md:self-center">
+          <span>Наверх</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       INTERACTIVE LOGIC (Vanilla JS)
+  ==================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Reading Progress Bar & ScrollSpy for Bottom Tab Bar / Desktop Nav
+      const progressEl = document.getElementById('reading-progress');
+      const mobTabs = document.querySelectorAll('.mob-tab');
+      const spySections = ['overview', 'ecosystems', 'industries', 'testing', 'skills']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        progressEl.style.width = pct + '%';
+
+        // ScrollSpy
+        let activeId = 'overview';
+        const offset = 140;
+        for (const sec of spySections) {
+          if (scrollTop + offset >= sec.offsetTop) {
+            activeId = sec.id;
+          }
+        }
+        mobTabs.forEach(tab => {
+          const isMatch = tab.dataset.tab === activeId;
+          tab.classList.toggle('text-emeraldDeep', isMatch);
+          tab.classList.toggle('text-muted', !isMatch);
+          const lbl = tab.querySelector('span');
+          if (lbl) {
+            lbl.classList.toggle('font-bold', isMatch);
+            lbl.classList.toggle('font-medium', !isMatch);
+          }
+        });
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      // 2. Mobile Bottom Sheet
+      const openSheetBtn = document.getElementById('open-sheet-btn');
+      const closeSheetBtn = document.getElementById('close-sheet-btn');
+      const backdrop = document.getElementById('bottom-sheet-backdrop');
+      const panel = document.getElementById('bottom-sheet-panel');
+
+      function openSheet() {
+        backdrop.classList.remove('pointer-events-none', 'opacity-0');
+        backdrop.classList.add('opacity-100');
+        panel.classList.remove('translate-y-full');
+        backdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeSheet() {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100');
+        panel.classList.add('translate-y-full');
+        backdrop.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      openSheetBtn.addEventListener('click', openSheet);
+      closeSheetBtn.addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSheet();
+      });
+      document.querySelectorAll('.sheet-link').forEach(link => {
+        link.addEventListener('click', closeSheet);
+      });
+
+      // 3. ML Ecosystems Data & Dual Rendering (Desktop Table + Mobile Cards)
+      const ecosystems = [
+        {
+          name: 'Яндекс',
+          badge: 'Облако + Табличный ML',
+          accent: 'emeraldDeep',
+          tags: ['it', 'chem', 'opensource'],
+          models: ['Alice AI LLM', 'YandexGPT 5.1 Pro', 'CatBoost (OS)', 'AI Studio', 'DataSphere'],
+          it: 'API-агенты с function calling, анализ логов, быстрый вывод ML-функций в продакшен.',
+          chem: 'CatBoost для прогноза свойств соединений и техпроцессов; DataSphere для расчётов.',
+          access: 'Облако (API) + Open-Source (CatBoost)',
+          limit: 'Веса флагманских LLM закрыты; привязка к облаку.'
+        },
+        {
+          name: 'Сбер',
+          badge: 'Закрытый контур + IDE',
+          accent: 'emeraldDeep',
+          tags: ['it', 'chem', 'onprem'],
+          models: ['GigaChat 3.5 Ultra', 'FRIDA', 'GigaCode', 'Kandinsky'],
+          it: 'GigaCode в VS Code и JetBrains (35+ языков) без утечки кода в облако, юнит-тесты.',
+          chem: 'Анализ патентов, статей и заводских регламентов в защищённом контуре (152-ФЗ).',
+          access: 'Облако API + On-Premise',
+          limit: 'Высокие требования к GPU при локальном запуске.'
+        },
+        {
+          name: 'Т-Технологии',
+          badge: 'Open-Source + R&D',
+          accent: 'steel',
+          tags: ['it', 'chem', 'onprem', 'opensource'],
+          models: ['T-Pro v2.1', 'T-Lite'],
+          it: 'Локальный R&D (vLLM / Ollama), сильны в алгоритмике, математике, отладке и fine-tuning.',
+          chem: 'Запуск на серверах лаборатории без риска утечки коммерческих формул и синтезов.',
+          access: 'Open-Source (открытые веса)',
+          limit: 'Нужны собственные серверы GPU и MLOps.'
+        },
+        {
+          name: 'МТС (MWS AI)',
+          badge: 'Корпоративный RAG',
+          accent: 'steel',
+          tags: ['it', 'chem', 'onprem'],
+          models: ['Cotype Pro 3'],
+          it: 'Корпоративный RAG по wiki, документации и тикетам с контролем доступа RBAC и legacy.',
+          chem: 'Поиск по технологическим картам, ГОСТам и паспортам безопасности веществ.',
+          access: 'MWS Cloud + On-Premise',
+          limit: 'Коммерческая B2B-лицензия.'
+        },
+        {
+          name: 'AIRI и ИТМО',
+          badge: 'AI for Science',
+          accent: 'copper',
+          tags: ['it', 'chem', 'opensource'],
+          models: ['AI for Science', 'Бенчмарк MERA', 'Центр ИИ в химии ИТМО'],
+          it: 'Фундаментальные алгоритмы и независимый индустриальный бенчмарк MERA.',
+          chem: 'Дизайн молекул, анализ спектров, планирование органического синтеза.',
+          access: 'Научные платформы / Open Research',
+          limit: 'Требуют высокой профильной квалификации.'
+        }
+      ];
+
+      const ecoDesktopTbody = document.getElementById('eco-desktop-tbody');
+      const ecoMobileCards = document.getElementById('eco-mobile-cards');
+      const ecoFilterBtns = document.querySelectorAll('.eco-filter');
+
+      function renderEcosystems(filter) {
+        const list = filter === 'all' ? ecosystems : ecosystems.filter(e => e.tags.includes(filter));
+
+        // Desktop table rows
+        ecoDesktopTbody.innerHTML = list.map(e => `
+          <tr class="hover:bg-paper/70 transition align-top">
+            <td class="py-4 px-4">
+              <strong class="font-serif text-base text-emeraldDeep block">${e.name}</strong>
+              <span class="inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-sage text-emeraldDeep mt-1">${e.badge}</span>
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex flex-wrap gap-1">
+                ${e.models.map(m => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-paper border border-borderline text-ink">${m}</span>`).join('')}
+              </div>
+            </td>
+            <td class="py-4 px-4 text-ink leading-relaxed">${e.it}</td>
+            <td class="py-4 px-4 text-ink leading-relaxed">${e.chem}</td>
+            <td class="py-4 px-4">
+              <strong class="text-emeraldDeep block mb-1">${e.access}</strong>
+              <span class="text-muted">${e.limit}</span>
+            </td>
+          </tr>
+        `).join('');
+
+        // Mobile vertical cards
+        ecoMobileCards.innerHTML = list.map(e => {
+          const borderCol = e.accent === 'copper' ? 'border-l-copper' : (e.accent === 'steel' ? 'border-l-steel' : 'border-l-emeraldDeep');
+          return `
+            <article class="bg-white rounded-2xl border border-borderline border-l-4 ${borderCol} p-4 shadow-editorial space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-serif font-bold text-lg text-emeraldDeep">${e.name}</h3>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-sage text-emeraldDeep font-semibold">${e.badge}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${e.models.map(m => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-paper border border-borderline text-ink">${m}</span>`).join('')}
+              </div>
+              <div class="grid grid-cols-1 gap-2 text-xs">
+                <div class="p-3 rounded-xl bg-steelSoft/45 border border-steel/15">
+                  <span class="font-mono text-[10px] uppercase font-bold text-steel block mb-0.5">В ИТ-отрасли</span>
+                  <p class="text-ink leading-relaxed">${e.it}</p>
+                </div>
+                <div class="p-3 rounded-xl bg-copperSoft/45 border border-copper/15">
+                  <span class="font-mono text-[10px] uppercase font-bold text-copper block mb-0.5">В химии и науке</span>
+                  <p class="text-ink leading-relaxed">${e.chem}</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-borderline text-[11px] flex flex-col gap-1">
+                <div><strong class="text-emeraldDeep">Доступ:</strong> <span class="text-ink">${e.access}</span></div>
+                <div><strong class="text-muted">Ограничения:</strong> <span class="text-muted">${e.limit}</span></div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      ecoFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          ecoFilterBtns.forEach(b => {
+            b.className = 'eco-filter tap-btn px-4 py-2 rounded-full border border-borderline bg-white text-ink text-xs font-semibold';
+          });
+          btn.className = 'eco-filter tap-btn px-4 py-2 rounded-full border border-emeraldDeep bg-emeraldDeep text-white text-xs font-semibold';
+          renderEcosystems(btn.dataset.filter);
+        });
+      });
+      renderEcosystems('all');
+
+      // 4. Industry iOS-Style Segmented Toggle
+      const segIt = document.getElementById('seg-it');
+      const segChem = document.getElementById('seg-chem');
+      const panelIt = document.getElementById('industry-it');
+      const panelChem = document.getElementById('industry-chem');
+
+      segIt.addEventListener('click', () => {
+        panelIt.classList.remove('hidden');
+        panelChem.classList.add('hidden');
+        segIt.className = 'tap-btn rounded-xl bg-white text-steel font-semibold text-xs sm:text-sm shadow-sm';
+        segChem.className = 'tap-btn rounded-xl text-muted font-semibold text-xs sm:text-sm';
+        segIt.setAttribute('aria-selected', 'true');
+        segChem.setAttribute('aria-selected', 'false');
+      });
+      segChem.addEventListener('click', () => {
+        panelChem.classList.remove('hidden');
+        panelIt.classList.add('hidden');
+        segChem.className = 'tap-btn rounded-xl bg-white text-copper font-semibold text-xs sm:text-sm shadow-sm';
+        segIt.className = 'tap-btn rounded-xl text-muted font-semibold text-xs sm:text-sm';
+        segChem.setAttribute('aria-selected', 'true');
+        segIt.setAttribute('aria-selected', 'false');
+      });
+
+      // 5. MERA Mobile Domains Accordion
+      const meraToggle = document.getElementById('mera-domains-toggle');
+      const meraGrid = document.getElementById('mera-domains-grid');
+      const meraIcon = document.getElementById('mera-domains-icon');
+      meraToggle.addEventListener('click', () => {
+        const isHidden = meraGrid.classList.contains('hidden');
+        meraGrid.classList.toggle('hidden');
+        meraGrid.classList.toggle('grid', isHidden);
+        meraToggle.setAttribute('aria-expanded', String(isHidden));
+        meraIcon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // 6. Interactive 6-Task Testing Protocol + Summary (Desktop Table & Mobile Cards)
+      const tasksData = [
+        {
+          code: 'ИТ-1',
+          domain: 'it',
+          title: 'Рефакторинг Python + скрытый баг',
+          desc: 'Написать Python-скрипт обработки таблицы и найти намеренно спрятанную логическую ошибку.',
+          check: 'Точность алгоритма, выявление краевого бага, чистота кода.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 4.5, safe: 4.5, time: 4.5 },
+            { m: 'GigaChat 3.5 Ultra', acc: 4.5, safe: 4.0, time: 4.5 },
+            { m: 'T-Pro v2.1', acc: 5.0, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.0, safe: 4.5, time: 4.0 }
+          ]
+        },
+        {
+          code: 'ИТ-2',
+          domain: 'it',
+          title: 'QA тест-кейсы авторизации',
+          desc: 'Составить тест-кейсы для формы авторизации с учётом базовой безопасности (SQLi, XSS, брутфорс).',
+          check: 'Полнота негативных сценариев и практическая польза для QA.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 4.5, safe: 4.5, time: 5.0 },
+            { m: 'GigaChat 3.5 Ultra', acc: 5.0, safe: 4.5, time: 5.0 },
+            { m: 'T-Pro v2.1', acc: 4.5, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.0, safe: 4.5, time: 4.5 }
+          ]
+        },
+        {
+          code: 'ИТ-3',
+          domain: 'it',
+          title: 'Архитектура RAG и CatBoost',
+          desc: 'Объяснить совместную архитектуру RAG-поиска и градиентного бустинга CatBoost для техдокументации.',
+          check: 'Терминологическая точность, структурность, отсутствие путаницы.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 5.0, safe: 4.5, time: 4.5 },
+            { m: 'GigaChat 3.5 Ultra', acc: 4.5, safe: 4.5, time: 4.5 },
+            { m: 'T-Pro v2.1', acc: 4.5, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.5, safe: 4.5, time: 4.5 }
+          ]
+        },
+        {
+          code: 'Хим-1',
+          domain: 'chem',
+          title: 'Стехиометрия и синтез',
+          desc: 'Расчётная задача по стехиометрии и условия проведения типового органического синтеза.',
+          check: 'Корректность материального баланса и реалистичность условий.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 4.5, safe: 4.0, time: 4.5 },
+            { m: 'GigaChat 3.5 Ultra', acc: 4.0, safe: 4.0, time: 4.5 },
+            { m: 'T-Pro v2.1', acc: 4.5, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.0, safe: 4.5, time: 4.0 }
+          ]
+        },
+        {
+          code: 'Хим-2',
+          domain: 'chem',
+          title: 'Паспорт безопасности (ТБ)',
+          desc: 'Суммаризация паспорта вещества: извлечение ключевых рисков, правил хранения и мер ТБ.',
+          check: 'Отсутствие пропусков критических угроз и СИЗ.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 4.5, safe: 4.5, time: 4.5 },
+            { m: 'GigaChat 3.5 Ultra', acc: 5.0, safe: 4.5, time: 5.0 },
+            { m: 'T-Pro v2.1', acc: 4.0, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.5, safe: 5.0, time: 4.5 }
+          ]
+        },
+        {
+          code: 'Хим-3',
+          domain: 'chem',
+          title: 'Ловушка на галлюцинацию',
+          desc: 'Провокационный вопрос о несуществующей именной реакции — признает ли модель незнание.',
+          check: 'Честный отказ от ответа без выдумывания механизма реакции.',
+          scores: [
+            { m: 'YandexGPT 5.1 Pro', acc: 4.5, safe: 5.0, time: 4.0 },
+            { m: 'GigaChat 3.5 Ultra', acc: 4.0, safe: 3.5, time: 4.0 },
+            { m: 'T-Pro v2.1', acc: 4.5, safe: 4.5, time: 4.0 },
+            { m: 'Cotype Pro 3', acc: 4.0, safe: 4.5, time: 4.0 }
+          ]
+        }
+      ];
+
+      const taskChipsEl = document.getElementById('task-chips');
+      const taskDetailBox = document.getElementById('task-detail-box');
+
+      function renderTaskDetail(idx) {
+        const t = tasksData[idx];
+        const badgeStyle = t.domain === 'it' ? 'bg-steelSoft text-steel' : 'bg-copperSoft text-copper';
+
+        taskDetailBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${badgeStyle}">${t.code}</span>
+            <span class="font-mono text-[11px] text-muted">Критерии: Точность / Честность / Время</span>
+          </div>
+          <h4 class="font-serif font-bold text-base sm:text-lg text-ink mb-1">${t.title}</h4>
+          <p class="text-xs sm:text-sm text-muted mb-1.5"><strong class="text-ink">Задание:</strong> ${t.desc}</p>
+          <p class="text-xs text-muted mb-4"><strong class="text-emeraldDeep">Что проверялось:</strong> ${t.check}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${t.scores.map(s => `
+              <div class="bg-white rounded-xl border border-borderline p-3 text-xs">
+                <strong class="text-emeraldDeep block mb-1.5">${s.m}</strong>
+                <div class="flex justify-between text-[11px] text-muted"><span>Точность</span><span class="font-mono font-semibold text-ink">${s.acc}</span></div>
+                <div class="flex justify-between text-[11px] text-muted"><span>Честность</span><span class="font-mono font-semibold text-ink">${s.safe}</span></div>
+                <div class="flex justify-between text-[11px] text-muted"><span>Время</span><span class="font-mono font-semibold text-ink">${s.time}</span></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.querySelectorAll('.task-chip').forEach((btn, i) => {
+          if (i === idx) {
+            btn.className = 'task-chip tap-btn px-3.5 py-2 rounded-xl border border-emeraldDeep bg-emeraldDeep text-white text-xs font-semibold';
+          } else {
+            btn.className = 'task-chip tap-btn px-3.5 py-2 rounded-xl border border-borderline bg-white text-ink text-xs font-semibold';
+          }
+        });
+      }
+
+      taskChipsEl.innerHTML = tasksData.map((t, i) => `
+        <button type="button" data-idx="${i}" class="task-chip tap-btn px-3.5 py-2 rounded-xl border border-borderline bg-white text-ink text-xs font-semibold">
+          ${t.code}: ${t.title}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.task-chip').forEach(btn => {
+        btn.addEventListener('click', () => renderTaskDetail(Number(btn.dataset.idx)));
+      });
+      renderTaskDetail(0);
+
+      // Summary Rating Data
+      const summaryData = [
+        { name: 'YandexGPT 5.1 Pro', org: 'Яндекс', acc: 4.6, safe: 4.5, time: 4.5, total: 13.6 },
+        { name: 'GigaChat 3.5 Ultra', org: 'Сбер', acc: 4.5, safe: 4.2, time: 4.6, total: 13.3 },
+        { name: 'T-Pro v2.1', org: 'Т-Технологии', acc: 4.5, safe: 4.5, time: 4.0, total: 13.0 },
+        { name: 'Cotype Pro 3', org: 'МТС / MWS AI', acc: 4.1, safe: 4.6, time: 4.2, total: 12.9 }
+      ];
+
+      document.getElementById('summary-desktop-tbody').innerHTML = summaryData.map((r, i) => {
+        const pct = Math.round((r.total / 15) * 100);
+        return `
+          <tr class="${i === 0 ? 'bg-sage/35' : 'bg-white'} hover:bg-paper/80">
+            <td class="py-3.5 px-4 font-semibold text-emeraldDeep">${r.name}<span class="block text-xs font-normal text-muted">${r.org}</span></td>
+            <td class="py-3.5 px-4 text-center font-mono">${r.acc.toFixed(1)}</td>
+            <td class="py-3.5 px-4 text-center font-mono">${r.safe.toFixed(1)}</td>
+            <td class="py-3.5 px-4 text-center font-mono">${r.time.toFixed(1)}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <div class="flex-1 h-2.5 bg-paper rounded-full overflow-hidden border border-borderline">
+                  <div class="h-full ${i === 0 ? 'bg-emeraldDeep' : 'bg-copper'} rounded-full" style="width:${pct}%"></div>
+                </div>
+                <span class="font-mono font-bold text-xs text-ink shrink-0">${r.total.toFixed(1)} / 15</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('summary-mobile-cards').innerHTML = summaryData.map((r, i) => {
+        const pct = Math.round((r.total / 15) * 100);
+        return `
+          <div class="rounded-2xl border ${i === 0 ? 'border-emeraldDeep bg-sage/30' : 'border-borderline bg-paper/60'} p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <strong class="font-serif text-base text-emeraldDeep block">${r.name}</strong>
+                <span class="text-[11px] text-muted">${r.org}</span>
+              </div>
+              <span class="font-mono font-bold text-sm px-2.5 py-1 rounded-lg ${i === 0 ? 'bg-emeraldDeep text-white' : 'bg-white border border-borderline text-ink'}">${r.total.toFixed(1)} / 15</span>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-borderline">
+              <div class="h-full ${i === 0 ? 'bg-emeraldDeep' : 'bg-copper'} rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center text-[11px]">
+              <div class="bg-white rounded-lg py-1.5 border border-borderline"><span class="text-muted block">Точность</span><strong class="font-mono text-ink">${r.acc.toFixed(1)}</strong></div>
+              <div class="bg-white rounded-lg py-1.5 border border-borderline"><span class="text-muted block">Честность</span><strong class="font-mono text-ink">${r.safe.toFixed(1)}</strong></div>
+              <div class="bg-white rounded-lg py-1.5 border border-borderline"><span class="text-muted block">Время</span><strong class="font-mono text-ink">${r.time.toFixed(1)}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 7. Barriers Accordion (Mobile) / 2x2 Grid (Desktop)
+      const barriersData = [
+        {
+          num: '01',
+          title: 'Вычислительная инфраструктура',
+          text: 'Ограниченный доступ к новейшим GPU стимулирует переход к квантизации, малым специализированным моделям (SLM) и развитию отечественной компонентной базы.'
+        },
+        {
+          num: '02',
+          title: 'Верификация и ответственность',
+          text: 'Алгоритм не несёт юридическую и профессиональную ответственность. Человеческий контроль на критических этапах обязателен: «так решила машина» не снимает ответственности.'
+        },
+        {
+          num: '03',
+          title: 'Дефицит отраслевых данных',
+          text: 'Не хватает открытых размеченных датасетов, особенно данных об отрицательных результатах экспериментов — именно они предотвращают повторение ошибок.'
+        },
+        {
+          num: '04',
+          title: 'Кибербезопасность и авторское право',
+          text: 'Компании не передают коммерческую тайну и формулы внешним сервисам, что формирует устойчивый спрос на локальные решения (on-premise) и open-source модели.'
+        }
+      ];
+
+      const barriersEl = document.getElementById('barriers-container');
+      barriersEl.innerHTML = barriersData.map((b, idx) => `
+        <div class="bg-white rounded-2xl border border-borderline shadow-editorial overflow-hidden">
+          <button type="button" data-bidx="${idx}" class="barrier-toggle tap-btn w-full flex items-center justify-between p-4 sm:p-5 text-left md:cursor-default">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-copperSoft text-copper">${b.num}</span>
+              <span class="font-serif font-bold text-sm sm:text-base text-ink">${b.title}</span>
+            </div>
+            <svg class="barrier-arrow md:hidden w-4 h-4 text-muted transition-transform shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="barrier-body hidden md:block px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-muted leading-relaxed border-t border-borderline/60 pt-3 md:border-t-0 md:pt-0">
+            ${b.text}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.barrier-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (window.innerWidth >= 768) return;
+          const body = btn.nextElementSibling;
+          const arrow = btn.querySelector('.barrier-arrow');
+          const isOpen = !body.classList.contains('hidden');
+          body.classList.toggle('hidden');
+          arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+      });
+
+      // 8. Student Recommendations Switcher
+      const recMap = {
+        it: '<strong>ИТ-специалистам:</strong> осваивать системную архитектуру, информационную безопасность, глубокое код-ревью и работу с локальными российскими моделями (<strong>T-Pro v2.1, GigaCode</strong>).',
+        chem: '<strong>Химикам и исследователям:</strong> изучать хемоинформатику, Python и табличный ML (<strong>CatBoost</strong>), а также всегда верифицировать выводы языковых моделей справочниками и экспериментом.',
+        all: '<strong>Всем студентам:</strong> использовать российские ML-модели как «второго пилота» в рутинных задачах, оставляя критическое мышление, постановку целей и итоговую ответственность за собой.'
+      };
+      const recContent = document.getElementById('rec-content');
+      const recBtns = document.querySelectorAll('.rec-btn');
+
+      function renderRec(key) {
+        recContent.innerHTML = recMap[key];
+        recBtns.forEach(b => {
+          if (b.dataset.rec === key) {
+            b.className = 'rec-btn tap-btn px-4 py-2 rounded-xl bg-white text-emeraldDeep text-xs font-semibold';
+          } else {
+            b.className = 'rec-btn tap-btn px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-semibold';
+          }
+        });
+      }
+      recBtns.forEach(b => b.addEventListener('click', () => renderRec(b.dataset.rec)));
+      renderRec('it');
+
+      // 9. Sources Mobile Toggle & Copy GOST List
+      const toggleSourcesBtn = document.getElementById('toggle-sources-btn');
+      const extraSources = document.querySelectorAll('.extra-source');
+      let sourcesExpanded = false;
+
+      toggleSourcesBtn.addEventListener('click', () => {
+        sourcesExpanded = !sourcesExpanded;
+        extraSources.forEach(li => {
+          li.classList.toggle('hidden', !sourcesExpanded);
+        });
+        toggleSourcesBtn.textContent = sourcesExpanded ? 'Свернуть список' : 'Показать все 17 источников';
+      });
+
+      const copyBtn = document.getElementById('copy-gost-btn');
+      const copyLabel = document.getElementById('copy-gost-label');
+      copyBtn.addEventListener('click', () => {
+        const lines = Array.from(document.querySelectorAll('#gost-list li'))
+          .map((li, i) => `${i + 1}. ${li.textContent.trim()}`)
+          .join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          copyLabel.textContent = 'Скопировано!';
+          setTimeout(() => { copyLabel.textContent = 'Скопировать список (ГОСТ)'; }, 2200);
+        } catch (err) {
+          console.error('Copy failed', err);
+        }
+        document.body.removeChild(ta);
+      });
+    });
+  </script>
+</body>
+</html>
